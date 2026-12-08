@@ -108,15 +108,25 @@ details.acc[open] summary::after{content:"Ocultar"}
 .tag{font-size:13px;padding:5px 9px;border-radius:10px;background:var(--glass2);border:1px solid var(--edge)}
 .tag.use{background:color-mix(in srgb,var(--gold) 16%,transparent);border-color:color-mix(in srgb,var(--gold) 38%,transparent)}
 .vn{border-left:3px solid var(--gold);padding:4px 0 4px 10px;font-size:14px!important}
-.wiki{display:flex;align-items:center;justify-content:center;gap:4px;padding:11px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 20%,transparent);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--ink);font-weight:600;text-decoration:none;transition:background .2s}
-.wiki:hover,.wiki:focus-visible{background:color-mix(in srgb,var(--gold) 32%,transparent)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .guia{border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:16px;background:color-mix(in srgb,var(--gold) 7%,transparent);overflow:hidden}
-.guia summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;font-weight:700}
-.guia summary::-webkit-details-marker{display:none}
-.guia summary small{font-weight:500;color:var(--mute);margin-left:auto}
-.guia summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);transition:transform .2s;margin:0 4px 4px}
-.guia[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.gt{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;padding:14px 14px 12px;font-size:19px;letter-spacing:-.01em}
+.gt small{font-size:13px;font-weight:500;color:var(--mute)}
+.qc{cursor:pointer;transition:transform .15s,box-shadow .2s}
+.qc:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 50%,transparent),0 12px 34px rgba(0,0,0,.35)}
+.abrir{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 18%,transparent);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--ink);font-weight:700;text-decoration:none}
+.abrir small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.abrir span{margin-left:auto;font-size:22px;line-height:1}
+.abrir:hover,.abrir:focus-visible{background:color-mix(in srgb,var(--gold) 30%,transparent)}
+.qpage{display:none;max-width:860px;margin:0 auto}
+.emq .qpage{display:grid;gap:16px}
+.emq .main,.emq .tabs,.emq header .seg{display:none}
+.voltar{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;border:1px solid var(--edge);color:var(--ink);font:600 15px/1 inherit;font-family:inherit;cursor:pointer;position:sticky;top:10px;z-index:5}
+.voltar span{font-size:24px;line-height:.8}
+.qhero{padding:0;overflow:hidden}
+.qhero h1{margin:0;font-size:clamp(24px,5vw,32px);letter-spacing:-.02em;line-height:1.1}
+.gwrap{padding:0;overflow:hidden}
+.gwrap .guia{border:0;border-radius:0;background:transparent}
 .guia h4{margin:0;font-size:15px}
 .gbox{margin:0 12px 12px;padding:12px;border-radius:14px;background:var(--glass2);border:1px solid var(--edge)}
 .leve{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -177,6 +187,7 @@ footer a{color:inherit}
   <button type="button" role="tab" id="tab-hunts" data-tab="hunts">Hunts<span id="cH"></span></button>
   <button type="button" role="tab" id="tab-quests" data-tab="quests">Quests<span id="cQ"></span></button>
 </div>
+<main id="qpage" class="qpage" aria-live="polite"></main>
 <div class="main">
   <aside class="panel glass" aria-label="Seu personagem">
     <h2>Seu personagem</h2>
@@ -208,6 +219,7 @@ footer a{color:inherit}
 <script src="data/druid.js"></script>
 <script src="data/monk.js"></script>
 <script src="data/quests.js"></script>
+<script src="data/guias.js"></script>
 <script>
 {
 const G = window.GUIA;
@@ -252,16 +264,18 @@ function hStatus(h) {
 const IMGLAB = {Vial:"Vial of Blood"};
 const ilab = f => IMGLAB[f] || label(f);
 const mini = f => `<img src="img/${esc(f)}.gif" alt="${esc(ilab(f))}" title="${esc(ilab(f))}" loading="lazy" width="40" height="40">`;
+const gq = q => q.guia || (window.GUIAS || {})[q.id];
+const nFotos = g => g.etapas.reduce((n, e) => n + (e.fotos ? e.fotos.length : 0), 0);
 function guiaHtml(g) {
   const leve = g.leve.map(x => { const [f, n] = x.split("|"); return n ? `<span class="item">${mini(f)}${esc(n)}</span>` : `<span class="item">${esc(x)}</span>`; }).join("");
-  return `<details class="guia"><summary>Guia passo a passo<small>${g.etapas.length} etapas</small></summary>
+  return `<section class="guia"><h2 class="gt">Guia passo a passo<small>${g.etapas.length} etapas</small></h2>
     <div class="gbox"><h4>O que levar</h4><div class="leve">${leve}</div><p class="gp">${esc(g.grupo)}</p></div>
     <ol class="etapas">${g.etapas.map((e, i) => `<li><div class="eh"><span class="en">${i + 1}</span><h4>${esc(e.t)}</h4></div>
-      <div class="eimg">${e.img.map(mini).join("")}</div>${e.p.map(x => `<p>${esc(x)}</p>`).join("")}
-      ${(e.fala || []).map(f => `<div class="fala"><small>Diálogo</small><b>${esc(f.npc)}</b>${f.seq ? `<div class="seq">${f.seq.map(w => `<kbd>${esc(w)}</kbd>`).join("<span>›</span>")}</div>` : ""}${f.lista ? `<ol>${f.lista.map(w => { const [who, said] = w.split(": "); return `<li><span>${esc(who)}</span> <div class="seq">${said.split(", ").map(x => `<kbd>${esc(x)}</kbd>`).join("<span>›</span>")}</div></li>`; }).join("")}</ol>` : ""}</div>`).join("")}
+      ${e.img.length ? `<div class="eimg">${e.img.map(mini).join("")}</div>` : ""}${e.p.map(x => `<p>${esc(x)}</p>`).join("")}
+      ${(e.fala || []).map(f => `<div class="fala"><small>Diálogo</small><b>${esc(f.npc)}</b>${f.seq ? `<div class="seq">${f.seq.map(w => `<kbd>${esc(w)}</kbd>`).join("<span>›</span>")}</div>` : ""}${f.lista ? `<ol>${f.lista.map(w => { const [who, said] = w.split(": "); return said ? `<li><span>${esc(who)}</span> <div class="seq">${said.split(", ").map(x => `<kbd>${esc(x)}</kbd>`).join("<span>›</span>")}</div></li>` : `<li><span>${esc(who)}</span></li>`; }).join("")}</ol>` : ""}</div>`).join("")}
       ${(e.fotos || []).map(f => `<figure class="foto"><button type="button" class="zoom" data-src="${esc(g.pasta)}/${esc(f.f)}.webp" data-cap="${esc(f.c)}"><img src="${esc(g.pasta)}/${esc(f.f)}.webp" alt="${esc(f.c)}" loading="lazy"></button><figcaption>${esc(f.c)}</figcaption></figure>`).join("")}</li>`).join("")}</ol>
     ${g.credito ? `<p class="cred">Mapas e prints: <a href="${esc(g.credito.url)}" target="_blank" rel="noopener">${esc(g.credito.n)}</a>, licença <a href="${esc(g.credito.licurl)}" target="_blank" rel="noopener">${esc(g.credito.lic)}</a>. Imagens reduzidas para o app.</p>` : ""}
-  </details>`;
+  </section>`;
 }
 function qStatus(q, br) {
   if (isDone(q)) return {k:"done", t:"Feita"};
@@ -342,7 +356,7 @@ function renderQuests(br) {
   const hunts = G.vocs[S.voc].hunts;
   $("cards").innerHTML = list.length ? list.map(({q, s}) => {
     const opens = q.acc ? hunts.filter(h => h.acc === q.acc).map(h => h.n) : [];
-    return `<article class="card glass ${s.k === "lock" || s.k === "done" ? "off" : ""}" id="q-${q.id}" style="--tone:${TONE[s.k]}">
+    return `<article class="card glass qc ${s.k === "lock" || s.k === "done" ? "off" : ""}" id="q-${q.id}" data-q="${q.id}" style="--tone:${TONE[s.k]}">
       <div class="stage"><span class="st">${esc(s.t)}</span><span class="foco">${esc(q.tipo)}</span>${sprites(q.cr)}</div>
       <div class="body">
         <h3>${esc(q.n)}</h3>
@@ -352,13 +366,53 @@ function renderQuests(br) {
         <p class="tip">${esc(q.d)}</p>
         ${q.vn && q.vn[S.voc] ? `<p class="vn"><b>Para ${esc(G.vocs[S.voc].nome)}:</b> ${esc(q.vn[S.voc])}</p>` : ""}
         ${opens.length ? `<div class="tags"><span class="tag">Libera: ${opens.map(esc).join(", ")}</span></div>` : ""}
-        ${q.guia ? guiaHtml(q.guia) : ""}
+        <a class="abrir" href="#q/${q.id}" data-abre="${q.id}">${gq(q) ? `Ver guia passo a passo<small>${gq(q).etapas.length} etapas, ${nFotos(gq(q))} imagens</small>` : "Ver detalhes"}<span aria-hidden="true">›</span></a>
         <label class="sw done"><span>Já fiz esta quest</span><input type="checkbox" data-qd="${q.id}" ${isDone(q) ? "checked" : ""}></label>
-        ${q.wiki ? `<a class="wiki" href="https://www.tibiawiki.com.br/wiki/${encodeURIComponent(q.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener">Veja aqui<span aria-hidden="true"> ↗</span><span class="vh"> no TibiaWiki</span></a>` : ""}
       </div></article>`;
   }).join("") : `<div class="empty glass">Nenhuma quest aparece com esses filtros. Escolha outro tipo ou outra faixa.</div>`;
 }
 
+let veio = false, ultimaQ = null;
+function renderQuestPage(id) {
+  const q = G.quests.find(x => x.id === id);
+  if (!q) { location.replace("#quests"); return; }
+  ultimaQ = id;
+  const br = S.br ? BR.find(b => b[0] === S.br) : brOf(S.lv), s = qStatus(q, br), g = gq(q);
+  const opens = q.acc ? G.vocs[S.voc].hunts.filter(h => h.acc === q.acc).map(h => h.n) : [];
+  document.title = q.n + " · Guia de Caças e Quests";
+  $("qpage").innerHTML = `<button type="button" class="voltar glass" id="voltar"><span aria-hidden="true">‹</span> Voltar para as quests</button>
+    <article class="qhero glass" style="--tone:${TONE[s.k]}">
+      <div class="stage"><span class="st">${esc(s.t)}</span><span class="foco">${esc(q.tipo)}</span>${sprites(q.cr)}</div>
+      <div class="body">
+        <h1>${esc(q.n)}</h1>
+        <div class="facts"><div><small>Level</small><strong>${q.lv}+</strong></div><div><small>Conta</small><strong>${q.p ? "Premium" : "Free"}</strong></div><div><small>Jogadores</small><strong>${q.solo ? "Solo" : "Em grupo"}</strong></div></div>
+        <p>${esc(q.r)}</p>
+        <div class="rew"><small>Recompensa</small>${esc(q.rec)}</div>
+        <p class="tip">${esc(q.d)}</p>
+        ${q.vn && q.vn[S.voc] ? `<p class="vn"><b>Para ${esc(G.vocs[S.voc].nome)}:</b> ${esc(q.vn[S.voc])}</p>` : ""}
+        ${opens.length ? `<div class="tags"><span class="tag">Libera: ${opens.map(esc).join(", ")}</span></div>` : ""}
+        <label class="sw done"><span>Já fiz esta quest</span><input type="checkbox" data-qd="${q.id}" ${isDone(q) ? "checked" : ""}></label>
+      </div>
+    </article>
+    ${g ? `<div class="glass gwrap">${guiaHtml(g)}</div>` : ""}`;
+  document.body.classList.add("emq");
+  window.scrollTo(0, 0);
+  $("voltar").focus({preventScroll:true});
+}
+function sairQuest() {
+  document.body.classList.remove("emq");
+  $("qpage").innerHTML = "";
+  document.title = "Guia de Caças e Quests";
+}
+function rota() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("q/")) { renderQuestPage(h.slice(2)); return; }
+  const volta = document.body.classList.contains("emq");
+  sairQuest();
+  if (h === "hunts" || h === "quests") S.tab = h;
+  render();
+  if (volta && ultimaQ) { const el = $("q-" + ultimaQ); if (el) el.scrollIntoView({block:"center"}); }
+}
 function render() {
   const br = S.br ? BR.find(b => b[0] === S.br) : brOf(S.lv);
   for (const t of ["hunts","quests"]) $("tab-" + t).setAttribute("aria-selected", S.tab === t);
@@ -366,7 +420,7 @@ function render() {
   if (S.tab === "quests") renderQuests(br); else renderHunts(br);
   save();
 }
-function setTab(t) { S.tab = t; try { if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t); } catch(e) {} render(); }
+function setTab(t) { S.tab = t; try { if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t); } catch(e) {} sairQuest(); render(); }
 
 document.addEventListener("input", e => {
   const id = e.target.id;
@@ -388,7 +442,15 @@ document.addEventListener("change", e => {
   renderAccs(); render();
 });
 document.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
+  const a = e.target.closest("a[data-abre]");
+  if (a) { veio = true; return; }
+  const b = e.target.closest("button");
+  if (!b) {
+    const c = e.target.closest(".qc");
+    if (c && !e.target.closest("label,input,a,summary")) { veio = true; location.hash = "q/" + c.dataset.q; }
+    return;
+  }
+  if (b.id === "voltar") { if (veio) { veio = false; history.back(); } else location.hash = "quests"; return; }
   if (b.classList.contains("zoom")) { const d = $("lb"); d.querySelector("img").src = b.dataset.src; d.querySelector("img").alt = b.dataset.cap; d.querySelector("p").textContent = b.dataset.cap; d.showModal(); return; }
   if (b.id === "lbX") { $("lb").close(); return; }
   if (b.dataset.v) { S.voc = b.dataset.v; renderVocs(); syncInputs(); render(); }
@@ -396,12 +458,7 @@ document.addEventListener("click", e => {
   else if (b.dataset.b) { S.br = +b.dataset.b; render(); }
   else if (b.dataset.f) { S.foco = b.dataset.f; render(); }
   else if (b.dataset.t) { S.tipo = b.dataset.t; render(); }
-  else if (b.dataset.goq) {
-    const q = G.quests.find(x => x.id === b.dataset.goq);
-    const cur = S.br || brOf(S.lv)[0];
-    S.tipo = "Todas"; S.only = false; if (qBr(q) > cur) S.br = qBr(q); syncInputs(); setTab("quests");
-    const el = $("q-" + q.id); if (el) { el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1800); }
-  }
+  else if (b.dataset.goq) { veio = true; location.hash = "q/" + b.dataset.goq; }
   else if (b.id === "reset") { S = JSON.parse(JSON.stringify(DEF)); renderAccs(); syncInputs(); setTab("hunts"); }
 });
 document.querySelector(".tabs").addEventListener("keydown", e => {
@@ -412,11 +469,12 @@ $("brk").addEventListener("keydown", e => {
   const cur = S.br || brOf(S.lv)[0], i = BR.findIndex(b => b[0] === cur) + (e.key === "ArrowRight" ? 1 : -1);
   if (BR[i]) { S.br = BR[i][0]; render(); $("brk").querySelector("[aria-pressed=true]").focus(); }
 });
-window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "hunts" || h === "quests") { S.tab = h; render(); } });
+window.addEventListener("hashchange", rota);
 const h0 = location.hash.slice(1); if (h0 === "hunts" || h0 === "quests") S.tab = h0;
 if (!G.vocs[S.voc]) S.voc = "knight";
 $("lb").addEventListener("click", e => { if (e.target.id === "lb") $("lb").close(); });
 renderVocs(); renderAccs(); syncInputs(); render();
+if (location.hash.startsWith("#q/")) rota();
 }
 </script>
 <script>if("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js"));</script>
