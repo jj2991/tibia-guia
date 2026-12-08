@@ -90,7 +90,7 @@ window.GUIA.quests = [
               "Apocalypse: navio com Juggernauts, Destroyers e Furies. Ashfalor: cemitério com Undead Dragons e Liches; cuidado com o sopro em área.",
               "Bazir: um labirinto de alavancas e portas falsas. Só use a alavanca do teleporte e olhe o mapa, porque alguns buracos te jogam de volta nos Dragon Lords.",
               "Infernatil: Hellfire Fighters e Hellhounds; a alavanca do trono fica embaixo do fogo, use a Destroy Field Rune. Tafariel: Dark Torturers, Banshees e Lost Souls.",
-              "Pumin: quatro burocratas mortos pedem uma conversa em ordem certa (a sequência está no wiki). Deixe por último. Verminor: Defilers e Plaguesmiths, com pontes invisíveis perto do trono.",
+              "Pumin: quatro burocratas mortos pedem uma conversa em ordem certa (a sequência está logo abaixo). Deixe por último. Verminor: Defilers e Plaguesmiths, com pontes invisíveis perto do trono.",
               "Com os sete feitos, você ganha o achievement Ruthless."] },
         { t: "Recompensa e saída", img: ["Pair_of_Soft_Boots", "Backpack_of_Holding", "Arbalest", "Arcane_Staff", "The_Avenger"],
           fotos: [{ f: "treasure_1", c: "Os cinco baús do leste" }, { f: "treasure_2", c: "Os três baús das armas, a oeste" }], fala: [{ npc: "A Ghostly Sage (saída segura)", seq: ["hi", "help", "yes"] }], p: ["Da sala principal, vá ao norte pelas sete portas e entre no teleporte. Há armadilhas no caminho; ignore o NPC e abra a porta com a Key 3700.",
