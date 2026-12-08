@@ -131,6 +131,24 @@ details.acc[open] summary::after{content:"Ocultar"}
 .en{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1a1405;font-weight:800;font-size:13px}
 .eimg{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .eimg img{width:40px;height:40px;image-rendering:pixelated}
+.fala{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--sea) 14%,transparent);border:1px solid color-mix(in srgb,var(--sea) 35%,transparent);font-size:14px}
+.fala small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.fala ol{margin:6px 0 0;padding-left:20px;display:grid;gap:6px}
+.fala li span:first-child{font-weight:600}
+.seq{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}
+.seq>span{color:var(--mute)}
+kbd{font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:4px 7px;border-radius:7px;background:var(--glass);border:1px solid var(--edge)}
+.foto{margin:10px 0 0}
+.foto .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden}
+.foto img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--edge)}
+.foto figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.cred{font-size:12px!important;color:var(--mute);margin:0 14px 14px}
+.cred a{color:inherit}
+.lb{max-width:min(96vw,1600px);max-height:94vh;padding:0;border:1px solid var(--edge);border-radius:16px;background:#0b0f0e;color:var(--ink);overflow:auto}
+.lb::backdrop{background:rgba(0,0,0,.75)}
+.lb img{display:block;max-width:none;width:auto;min-width:100%}
+.lb p{margin:8px 12px 12px;font-size:14px}
+.lbx{position:sticky;top:8px;float:right;margin:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--edge);background:rgba(0,0,0,.6);color:#fff;font-size:22px;cursor:pointer}
 .tag.warn{background:color-mix(in srgb,var(--red) 18%,transparent);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
 .link{font:600 13px sans-serif;font-family:inherit;padding:6px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--sea) 50%,transparent);background:color-mix(in srgb,var(--sea) 16%,transparent);color:var(--ink);cursor:pointer;min-height:32px}
 .done{margin-top:auto}
@@ -183,6 +201,7 @@ footer a{color:inherit}
 </div>
 <footer class="glass">Níveis, skills e recompensas são referências da comunidade e mudam com atualizações, equipamento, imbuements e prey; confira no jogo e no TibiaWiki antes de ir. Fontes: <a href="https://tibia.fandom.com/">TibiaWiki</a> (imagens e quests), <a href="https://tibiapal.com/quest-reference">TibiaPal</a> (quests e <a href="https://tibiapal.com/hunting">hunts</a>), <a href="https://www.tibiaqa.com/">TibiaQA</a> e <a href="https://tibiawatch.com/blog/posts/knight-s-ascent-top-5-hunting-grounds-for-levels-150-300">TibiaWatch</a>. Tibia é marca da CipSoft; este guia não é oficial.</footer>
 </div>
+<dialog id="lb" class="lb" aria-label="Imagem ampliada"><button type="button" id="lbX" class="lbx" aria-label="Fechar">×</button><img alt=""><p></p></dialog>
 <script src="data/knight.js"></script>
 <script src="data/paladin.js"></script>
 <script src="data/sorcerer.js"></script>
@@ -238,7 +257,10 @@ function guiaHtml(g) {
   return `<details class="guia"><summary>Guia passo a passo<small>${g.etapas.length} etapas</small></summary>
     <div class="gbox"><h4>O que levar</h4><div class="leve">${leve}</div><p class="gp">${esc(g.grupo)}</p></div>
     <ol class="etapas">${g.etapas.map((e, i) => `<li><div class="eh"><span class="en">${i + 1}</span><h4>${esc(e.t)}</h4></div>
-      <div class="eimg">${e.img.map(mini).join("")}</div>${e.p.map(x => `<p>${esc(x)}</p>`).join("")}</li>`).join("")}</ol>
+      <div class="eimg">${e.img.map(mini).join("")}</div>${e.p.map(x => `<p>${esc(x)}</p>`).join("")}
+      ${(e.fala || []).map(f => `<div class="fala"><small>Diálogo</small><b>${esc(f.npc)}</b>${f.seq ? `<div class="seq">${f.seq.map(w => `<kbd>${esc(w)}</kbd>`).join("<span>›</span>")}</div>` : ""}${f.lista ? `<ol>${f.lista.map(w => { const [who, said] = w.split(": "); return `<li><span>${esc(who)}</span> <div class="seq">${said.split(", ").map(x => `<kbd>${esc(x)}</kbd>`).join("<span>›</span>")}</div></li>`; }).join("")}</ol>` : ""}</div>`).join("")}
+      ${(e.fotos || []).map(f => `<figure class="foto"><button type="button" class="zoom" data-src="${esc(g.pasta)}/${esc(f.f)}.webp" data-cap="${esc(f.c)}"><img src="${esc(g.pasta)}/${esc(f.f)}.webp" alt="${esc(f.c)}" loading="lazy"></button><figcaption>${esc(f.c)}</figcaption></figure>`).join("")}</li>`).join("")}</ol>
+    ${g.credito ? `<p class="cred">Mapas e prints: <a href="${esc(g.credito.url)}" target="_blank" rel="noopener">${esc(g.credito.n)}</a>, licença <a href="${esc(g.credito.licurl)}" target="_blank" rel="noopener">${esc(g.credito.lic)}</a>. Imagens reduzidas para o app.</p>` : ""}
   </details>`;
 }
 function qStatus(q, br) {
@@ -367,6 +389,8 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.classList.contains("zoom")) { const d = $("lb"); d.querySelector("img").src = b.dataset.src; d.querySelector("img").alt = b.dataset.cap; d.querySelector("p").textContent = b.dataset.cap; d.showModal(); return; }
+  if (b.id === "lbX") { $("lb").close(); return; }
   if (b.dataset.v) { S.voc = b.dataset.v; renderVocs(); syncInputs(); render(); }
   else if (b.dataset.tab) setTab(b.dataset.tab);
   else if (b.dataset.b) { S.br = +b.dataset.b; render(); }
@@ -391,6 +415,7 @@ $("brk").addEventListener("keydown", e => {
 window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "hunts" || h === "quests") { S.tab = h; render(); } });
 const h0 = location.hash.slice(1); if (h0 === "hunts" || h0 === "quests") S.tab = h0;
 if (!G.vocs[S.voc]) S.voc = "knight";
+$("lb").addEventListener("click", e => { if (e.target.id === "lb") $("lb").close(); });
 renderVocs(); renderAccs(); syncInputs(); render();
 }
 </script>
