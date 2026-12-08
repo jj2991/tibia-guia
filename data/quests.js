@@ -1,6 +1,6 @@
 /* Quests até o level 200. lv = level para começar, p = premium, solo = dá para fazer sozinho,
    tipo = Acesso | Equipamento | Utilidade, acc = id de acesso que a quest libera (liga com as hunts),
-   cr = criaturas/chefes que aparecem (arquivo em img/), wiki = título da página no TibiaWiki brasileiro (tibiawiki.com.br).
+   cr = criaturas/chefes que aparecem (arquivo em img/), guia = passo a passo opcional (leve: "arquivo|rótulo" mostra imagem, texto puro não; etapas com t, img e p), wiki = título da página no TibiaWiki brasileiro (tibiawiki.com.br).
    Fontes: TibiaPal (quest reference), TibiaWiki (lista de quests), TibiaQA. */
 window.GUIA = window.GUIA || { vocs: {} };
 window.GUIA.quests = [
@@ -55,7 +55,49 @@ window.GUIA.quests = [
   { id: "frontier", wiki: "The New Frontier Quest", n: "The New Frontier", lv: 80, p: true, solo: false, tipo: "Acesso", acc: "frontier", cr: ["Lizard_Templar", "Lizard_Legionnaire"],
     r: "Ajude a fundar Farmine e abra o caminho para Zao.", rec: "Viagem para Farmine e Zao", d: "Dá para fazer sozinho até a arena final.", vn: {"druid": "Libera os Draken e os lagartos de Zao, fracos contra gelo.", "sorcerer": "Libera Zao, com lagartos e Draken para o sorcerer."} },
   { id: "poi", wiki: "The Pits of Inferno Quest", n: "The Pits of Inferno", lv: 80, p: true, solo: false, tipo: "Equipamento", cr: ["Demon", "Hellhound", "Juggernaut"],
-    r: "Os sete tronos do inferno sob Darashia.", rec: "Soft Boots, arma à escolha e 100 platinum coins", d: "Requisito para a Inquisition; faça em grupo.", vn: {"knight": "Entre as armas, a Avenger é a do knight.", "paladin": "Entre as armas, a Arbalest é a do paladin.", "sorcerer": "Entre as armas, o Arcane Staff é o do mage.", "druid": "Entre as armas, o Arcane Staff é o do mage.", "monk": "Nenhuma das armas é de monk: pegue a que vender melhor no Market."} },
+    r: "Os sete tronos do inferno sob Darashia.", rec: "Soft Boots, arma à escolha e 100 platinum coins", d: "Requisito para a Inquisition; faça em grupo.", vn: {"knight": "Entre as armas, a Avenger é a do knight.", "paladin": "Entre as armas, a Arbalest é a do paladin.", "sorcerer": "Entre as armas, o Arcane Staff é o do mage.", "druid": "Entre as armas, o Arcane Staff é o do mage.", "monk": "Nenhuma das armas é de monk: pegue a que vender melhor no Market."}, guia: {
+      leve: ["Shovel", "Rope", "Pick|Pick", "The_Holy_Tible|The Holy Tible (cada um)", "Vial|Vial of Blood (cada um)", "Oil", "Key 3700", "Destroy_Field_Rune|Destroy Field Rune"],
+      grupo: "Level 80 é o mínimo, mas o recomendado é 150 ou mais. Precisa de pelo menos um Knight, um Paladin, um Sorcerer e um Druid; o Monk tem caminho próprio na sala das vocações.",
+      etapas: [
+        { t: "Pegue a Key 3700 e o Holy Tible", img: ["The_Holy_Tible", "Bonelord", "Ghoul"],
+          p: ["Saia pelo sul de Venore até Plains of Havoc e desça no buraco perto do templo: a Key 3700 está num baú ao norte, numa sala com bonelords e ghouls. O grupo só precisa de uma chave.",
+              "O Holy Tible fica numa montanha perto da Tower of Knightwatch. Suba com Levitate (ou empilhando parcels), desça no buraco e abra o baú do norte. Cada pessoa precisa do seu.",
+              "Perdeu o livro? O NPC Oldrak, no templo de Plains of Havoc, dá outro por 1000 gold."] },
+        { t: "Necromant House e a tumba de Goshnar", img: ["Destroy_Field_Rune", "Vial", "Demon_Skeleton"],
+          p: ["A entrada é uma masmorra ao sul da Necromant House: use a Destroy Field Rune e a Shovel no buraco e depois a Pick no canto nordeste da caverna.",
+              "Na tumba de Goshnar, use o Vial of Blood e clique na lápide branca. Se o grupo estiver empilhado no mesmo quadrado, um vial serve para todos.",
+              "Ande até a Magic Wall ao norte com o Holy Tible na mochila e você passa para o outro lado. Vale beber da Fountain of Life, ao norte, que dá um achievement."] },
+        { t: "Ponte, lava e Dragon Lords", img: ["Dragon_Lord", "Dragon", "Pick"],
+          p: ["Passe a porta de level 30, desça e jogue o Oil na alavanca enferrujada: a ponte se fecha por alguns minutos.",
+              "Na sala de lava, use a Pick na pedra entre a água e a lava para endurecer o caminho. Seja rápido se o grupo for grande.",
+              "Desça no primeiro buraco a leste. Na área dos Dragon Lords, o ropespot fica embaixo de um fire field, a leste."] },
+        { t: "Salas das vocações", img: ["Spectre", "Diabolic_Imp", "Nightmare"],
+          p: ["Há cinco caminhos com fogo roxo, um por vocação. Se entrar no errado, o jogo avisa e o fogo machuca cada vez mais.",
+              "Knight: norte, 2ª parede. Paladin: sudeste, 1ª. Sorcerer: sul, 3ª. Druid: nordeste, 4ª. Monk: noroeste, 5ª.",
+              "Cada um mata três criaturas na sua caverna e puxa a alavanca. Com as cinco puxadas, o fogo some e os buracos levam à entrada real da Pits."] },
+        { t: "As 15 alavancas e a DT City", img: ["Blightwalker", "Dark_Torturer", "Betrayed_Wraith"],
+          p: ["O livro no esqueleto esconde uma frase nas primeiras letras: todas as alavancas são inúteis. Não perca tempo com elas.",
+              "Uma pessoa fica junto do esqueleto e outra vai ao norte e puxa as duas alavancas da ponte. Isso abre a cidade dos Dark Torturers.",
+              "Lá dentro, alguém fica parado na plataforma da alavanca para a escada aparecer. Matem os dois Betrayed Wraiths e usem a rope para puxar quem ficou embaixo."] },
+        { t: "O labirinto", img: ["Hellfire_Fighter", "Plaguesmith", "Lost_Soul"],
+          p: ["Siga a rota de teleports A, B, R, F, G, I, J, K e P. O mapa com as letras está no TibiaWiki (botão Veja aqui); vale abrir no celular durante a quest.",
+              "Na saída, use a Pick no último quadrado. Na sala dos Hellfire Fighters, uma pessoa puxa a alavanca e a pedra da escada some por só 15 segundos.",
+              "Desça pelo buraco do sudoeste, nunca o do noroeste. O esqueleto antes da porta de level 80 dá uma mochila de prêmios; quem quiser pode voltar dali.",
+              "Depois da porta de level 80, alguém segura a alavanca para o resto do grupo passar. Ao norte fica a sala dos sete teleports."] },
+        { t: "Os sete tronos", img: ["Juggernaut", "Undead_Dragon", "Phantasm", "Hand_of_Cursed_Fate", "Defiler"],
+          p: ["Em cada trono, pise duas vezes e confira o Quest Log. A ordem é livre; deixe alguém segurando o respawn da sala principal.",
+              "Apocalypse: navio com Juggernauts, Destroyers e Furies. Ashfalor: cemitério com Undead Dragons e Liches; cuidado com o sopro em área.",
+              "Bazir: um labirinto de alavancas e portas falsas. Só use a alavanca do teleporte e olhe o mapa, porque alguns buracos te jogam de volta nos Dragon Lords.",
+              "Infernatil: Hellfire Fighters e Hellhounds; a alavanca do trono fica embaixo do fogo, use a Destroy Field Rune. Tafariel: Dark Torturers, Banshees e Lost Souls.",
+              "Pumin: quatro burocratas mortos pedem uma conversa em ordem certa (a sequência está no wiki). Deixe por último. Verminor: Defilers e Plaguesmiths, com pontes invisíveis perto do trono.",
+              "Com os sete feitos, você ganha o achievement Ruthless."] },
+        { t: "Recompensa e saída", img: ["Pair_of_Soft_Boots", "Backpack_of_Holding", "Arbalest", "Arcane_Staff", "The_Avenger"],
+          p: ["Da sala principal, vá ao norte pelas sete portas e entre no teleporte. Há armadilhas no caminho; ignore o NPC e abra a porta com a Key 3700.",
+              "Os cinco baús do leste são todos seus: Soft Boots, Backpack of Holding com runas de prata, Stuffed Dragon, Frozen Starlight e 100 platinum coins.",
+              "Nos três baús do oeste você escolhe uma arma só: Arbalest (paladin), Arcane Staff (mages) ou The Avenger (knight).",
+              "Para sair com segurança, fale hi, help, yes com A Ghostly Sage. Depois da quest, o segundo andar da Necromant House vira um atalho para os tronos."] }
+      ]
+    } },
   { id: "behemoth", wiki: "Behemoth Quest", n: "Behemoth Quest", lv: 80, p: true, solo: false, tipo: "Equipamento", cr: ["Behemoth"],
     r: "Baús guardados por Behemoths.", rec: "Demon Shield, Golden Armor, Guardian Halberd e anéis", d: "Muito melhor em grupo antes do level 130." },
   { id: "spheres", wiki: "Elemental Spheres Quest", n: "The Elemental Spheres", lv: 80, p: true, solo: false, tipo: "Equipamento", cr: ["Fire_Elemental", "Energy_Elemental"],
