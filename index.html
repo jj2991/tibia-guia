@@ -300,7 +300,7 @@ function renderQuests(br) {
         ${q.vn && q.vn[S.voc] ? `<p class="vn"><b>Para ${esc(G.vocs[S.voc].nome)}:</b> ${esc(q.vn[S.voc])}</p>` : ""}
         ${opens.length ? `<div class="tags"><span class="tag">Libera: ${opens.map(esc).join(", ")}</span></div>` : ""}
         <label class="sw done"><span>Já fiz esta quest</span><input type="checkbox" data-qd="${q.id}" ${isDone(q) ? "checked" : ""}></label>
-        ${q.wiki ? `<a class="wiki" href="https://tibia.fandom.com/wiki/${encodeURIComponent(q.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener">Veja aqui<span aria-hidden="true"> ↗</span><span class="vh"> no TibiaWiki</span></a>` : ""}
+        ${q.wiki ? `<a class="wiki" href="https://www.tibiawiki.com.br/wiki/${encodeURIComponent(q.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener">Veja aqui<span aria-hidden="true"> ↗</span><span class="vh"> no TibiaWiki</span></a>` : ""}
       </div></article>`;
   }).join("") : `<div class="empty glass">Nenhuma quest aparece com esses filtros. Escolha outro tipo ou outra faixa.</div>`;
 }
