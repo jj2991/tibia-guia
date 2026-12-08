@@ -1,0 +1,17 @@
+{
+  "name": "Guia de Caças e Quests Tibia",
+  "short_name": "Guia Tibia",
+  "description": "Hunts e quests por level e vocação, em português.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#040b09",
+  "theme_color": "#040b09",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
