@@ -106,6 +106,8 @@ details.acc[open] summary::after{content:"Ocultar"}
 .rew small{display:block;font-size:12px;color:var(--gold);font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;align-items:center}
 .tag{font-size:13px;padding:5px 9px;border-radius:10px;background:var(--glass2);border:1px solid var(--edge)}
+.tag.use{background:color-mix(in srgb,var(--gold) 16%,transparent);border-color:color-mix(in srgb,var(--gold) 38%,transparent)}
+.vn{border-left:3px solid var(--gold);padding:4px 0 4px 10px;font-size:14px!important}
 .tag.warn{background:color-mix(in srgb,var(--red) 18%,transparent);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
 .link{font:600 13px sans-serif;font-family:inherit;padding:6px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--sea) 50%,transparent);background:color-mix(in srgb,var(--sea) 16%,transparent);color:var(--ink);cursor:pointer;min-height:32px}
 .done{margin-top:auto}
@@ -140,9 +142,9 @@ footer a{color:inherit}
     <div class="pgrid">
       <div class="field"><div class="lab"><label for="lv">Level</label><output id="lvO"></output></div>
         <div class="row"><input type="range" id="lv" min="8" max="200" step="1"><input type="number" id="lvN" min="8" max="200" aria-label="Level em número"></div></div>
-      <div class="field"><div class="lab"><label for="sk">Skill de melee</label><output id="skO"></output></div>
-        <div class="row"><input type="range" id="sk" min="10" max="130" step="1"><input type="number" id="skN" min="10" max="130" aria-label="Skill de melee em número"></div></div>
-      <div class="field"><div class="lab"><label for="sh">Shielding</label><output id="shO"></output></div>
+      <div class="field"><div class="lab"><label for="sk" id="skL">Skill de melee</label><output id="skO"></output></div>
+        <div class="row"><input type="range" id="sk" min="10" max="130" step="1"><input type="number" id="skN" min="10" max="130" aria-label="Skill em número"></div></div>
+      <div class="field" id="shF"><div class="lab"><label for="sh">Shielding</label><output id="shO"></output></div>
         <div class="row"><input type="range" id="sh" min="10" max="130" step="1"><input type="number" id="shN" min="10" max="130" aria-label="Shielding em número"></div></div>
     </div>
     <label class="sw"><span>Conta premium<small>Libera as cidades e ilhas premium</small></span><input type="checkbox" id="prem"></label>
@@ -156,18 +158,27 @@ footer a{color:inherit}
     <div class="cards" id="cards"></div>
   </section>
 </div>
-<footer class="glass">Níveis, skills e recompensas são referências da comunidade e mudam com atualizações, equipamento, imbuements e prey; confira no jogo e no TibiaWiki antes de ir. Fontes: <a href="https://tibia.fandom.com/">TibiaWiki</a> (imagens e quests), <a href="https://tibiapal.com/quest-reference">TibiaPal</a>, <a href="https://www.tibiaqa.com/">TibiaQA</a> e <a href="https://tibiawatch.com/blog/posts/knight-s-ascent-top-5-hunting-grounds-for-levels-150-300">TibiaWatch</a>. Tibia é marca da CipSoft; este guia não é oficial.</footer>
+<footer class="glass">Níveis, skills e recompensas são referências da comunidade e mudam com atualizações, equipamento, imbuements e prey; confira no jogo e no TibiaWiki antes de ir. Fontes: <a href="https://tibia.fandom.com/">TibiaWiki</a> (imagens e quests), <a href="https://tibiapal.com/quest-reference">TibiaPal</a> (quests e <a href="https://tibiapal.com/hunting">hunts</a>), <a href="https://www.tibiaqa.com/">TibiaQA</a> e <a href="https://tibiawatch.com/blog/posts/knight-s-ascent-top-5-hunting-grounds-for-levels-150-300">TibiaWatch</a>. Tibia é marca da CipSoft; este guia não é oficial.</footer>
 </div>
 <script src="data/knight.js"></script>
+<script src="data/paladin.js"></script>
+<script src="data/sorcerer.js"></script>
+<script src="data/druid.js"></script>
+<script src="data/monk.js"></script>
 <script src="data/quests.js"></script>
 <script>
 {
 const G = window.GUIA;
 const VOCS = [["knight","Knight"],["paladin","Paladin"],["sorcerer","Sorcerer"],["druid","Druid"],["monk","Monk"]];
-const DEF = {tab:"hunts", voc:"knight", lv:62, sk:74, sh:70, prem:true, only:false, acc:{explorer:true, lionsrock:true}, done:{kill:true, orcfort:true, djinn:true}, foco:"Todas", tipo:"Todas", br:null};
+const DEF = {tab:"hunts", voc:"knight", lv:62, skv:{}, sh:70, prem:true, only:false, acc:{explorer:true, lionsrock:true}, done:{kill:true, orcfort:true, djinn:true}, foco:"Todas", tipo:"Todas", br:null};
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem("guia-cacas") || "{}")); } catch(e) { S = Object.assign({}, DEF); }
 S.acc = S.acc || {}; S.done = S.done || {};
+if (!S.skv) S.skv = {};
+if (S.sk && S.skv.knight == null) S.skv.knight = S.sk;
+delete S.sk;
+const VK = () => G.vocs[S.voc].skill;
+const SK = () => S.skv[S.voc] != null ? S.skv[S.voc] : VK().def;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const save = () => { try { localStorage.setItem("guia-cacas", JSON.stringify(S)); } catch(e) {} };
@@ -186,12 +197,13 @@ function hStatus(h) {
   if (h.p && !S.prem) why.push("Exige conta premium");
   if (h.acc && !S.acc[h.acc]) why.push("Precisa de " + accName(h.acc));
   if (why.length) return {k:"lock", t:"Bloqueada", why};
-  if (S.lv < h.lv[0] - 5 || S.sk < h.sk - 12) return {k:"early", t:"Ainda não", why:[S.lv < h.lv[0] - 5 ? "Level mínimo " + h.lv[0] : "Skill bem abaixo do ideal"]};
+  const K = VK(), sk = SK();
+  if (S.lv < h.lv[0] - 5 || sk < h.sk - K.tol) return {k:"early", t:"Ainda não", why:[S.lv < h.lv[0] - 5 ? "Level mínimo " + h.lv[0] : K.curto + " bem abaixo do ideal"]};
   if (S.lv > h.lv[1] + 10) return {k:"easy", t:"Fácil demais", why:["Rende pouco no seu level"]};
   const w = [];
   if (S.lv < h.lv[0]) w.push("Level um pouco baixo");
-  if (S.sk < h.sk) w.push("Skill " + (h.sk - S.sk) + " abaixo do ideal");
-  if (S.sh < h.sk - 15) w.push("Shielding baixo para cá");
+  if (sk < h.sk) w.push(K.curto + " " + (h.sk - sk) + " abaixo do ideal");
+  if (G.vocs[S.voc].escudo && S.sh < h.sk - 15) w.push("Shielding baixo para cá");
   if (w.length) return {k:"hard", t:"Desafiadora", why:w};
   return {k:"ok", t:"Ideal", why:[]};
 }
@@ -215,8 +227,11 @@ function renderAccs() {
   $("accN").textContent = G.acessos.filter(a => S.acc[a.id]).length + " de " + G.acessos.length;
 }
 function syncInputs() {
+  const K = VK();
+  $("skL").textContent = K.lab; $("sk").min = $("skN").min = K.min; $("sk").max = $("skN").max = K.max;
+  $("shF").hidden = !G.vocs[S.voc].escudo;
   for (const k of ["lv","sk","sh"]) {
-    const r = $(k), v = S[k];
+    const r = $(k), v = k === "sk" ? SK() : S[k];
     r.value = v; $(k + "N").value = v; $(k + "O").textContent = v;
     r.style.setProperty("--p", ((v - r.min) / (r.max - r.min) * 100) + "%");
   }
@@ -248,11 +263,11 @@ function renderHunts(br) {
       <div class="stage"><span class="st">${s.t}</span><span class="foco">${esc(h.foco)}</span>${sprites(h.cr)}</div>
       <div class="body">
         <div><h3>${esc(h.n)}</h3><div class="city">${esc(h.c)}</div></div>
-        <div class="facts"><div><small>Level</small><strong>${h.lv[0]}–${h.lv[1]}</strong></div><div><small>Skill ideal</small><strong>${h.sk}+</strong></div><div><small>Conta</small><strong>${h.p ? "Premium" : "Free"}</strong></div></div>
+        <div class="facts"><div><small>Level</small><strong>${h.lv[0]}–${h.lv[1]}</strong></div><div><small>${esc(V.skill.curto)} ideal</small><strong>${h.sk}+</strong></div><div><small>Conta</small><strong>${h.p ? "Premium" : "Free"}</strong></div></div>
         <p>${esc(h.r)}</p>
         <p class="tip">${esc(h.d)}</p>
         <div class="cr">${h.cr.map(label).map(esc).join(", ")}</div>
-        <div class="tags"><span class="tag">Dano: ${esc(h.dano)}</span>${h.acc ? `<span class="tag">Acesso: ${esc(accName(h.acc))}</span>` : `<span class="tag">Sem quest</span>`}${s.why.map(w => `<span class="tag warn">${esc(w)}</span>`).join("")}${q && !S.acc[h.acc] ? `<button type="button" class="link" data-goq="${q.id}">Ver a quest</button>` : ""}</div>
+        <div class="tags">${h.usar ? `<span class="tag use">Use: ${esc(h.usar)}</span>` : ""}<span class="tag">Dano: ${esc(h.dano)}</span>${h.acc ? `<span class="tag">Acesso: ${esc(accName(h.acc))}</span>` : `<span class="tag">Sem quest</span>`}${s.why.map(w => `<span class="tag warn">${esc(w)}</span>`).join("")}${q && !S.acc[h.acc] ? `<button type="button" class="link" data-goq="${q.id}">Ver a quest</button>` : ""}</div>
       </div></article>`;
   }).join("") : `<div class="empty glass">Nenhuma caça aparece com esses filtros. Desligue "Só o que posso fazer agora" ou escolha outra faixa.</div>`;
 }
@@ -279,6 +294,7 @@ function renderQuests(br) {
         <p>${esc(q.r)}</p>
         <div class="rew"><small>Recompensa</small>${esc(q.rec)}</div>
         <p class="tip">${esc(q.d)}</p>
+        ${q.vn && q.vn[S.voc] ? `<p class="vn"><b>Para ${esc(G.vocs[S.voc].nome)}:</b> ${esc(q.vn[S.voc])}</p>` : ""}
         ${opens.length ? `<div class="tags"><span class="tag">Libera: ${opens.map(esc).join(", ")}</span></div>` : ""}
         <label class="sw done"><span>Já fiz esta quest</span><input type="checkbox" data-qd="${q.id}" ${isDone(q) ? "checked" : ""}></label>
       </div></article>`;
@@ -299,7 +315,7 @@ document.addEventListener("input", e => {
   if (["lv","sk","sh","lvN","skN","shN"].includes(id)) {
     const k = id.replace("N", ""), r = $(k);
     let v = parseInt(e.target.value, 10); if (isNaN(v)) return;
-    v = Math.max(+r.min, Math.min(+r.max, v)); S[k] = v;
+    v = Math.max(+r.min, Math.min(+r.max, v)); if (k === "sk") S.skv[S.voc] = v; else S[k] = v;
     if (k === "lv") S.br = null;
     syncInputs(); render();
   }
@@ -315,7 +331,7 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.v) { S.voc = b.dataset.v; renderVocs(); render(); }
+  if (b.dataset.v) { S.voc = b.dataset.v; renderVocs(); syncInputs(); render(); }
   else if (b.dataset.tab) setTab(b.dataset.tab);
   else if (b.dataset.b) { S.br = +b.dataset.b; render(); }
   else if (b.dataset.f) { S.foco = b.dataset.f; render(); }

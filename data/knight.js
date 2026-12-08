@@ -1,6 +1,6 @@
 /* Caças solo para Knight. lv = [mínimo, onde deixa de valer a pena], sk = skill de melee recomendada,
    p = exige premium, acc = id de acesso (ver ACESSOS), cr = criaturas (arquivo em img/), foco, dano = o que mais machuca.
-   Para adicionar outra vocação, crie data/<vocacao>.js no mesmo formato e registre em window.GUIA.vocs. */
+   As outras vocações ficam em data/<vocacao>.js no mesmo formato; usar = munição/elemento indicado (opcional). */
 window.GUIA = window.GUIA || { vocs: {} };
 window.GUIA.acessos = [
   { id: "explorer", n: "Explorer Society", d: "Libera a viagem para Yalahar" },
@@ -15,10 +15,13 @@ window.GUIA.acessos = [
   { id: "blood", n: "Blood Brothers", d: "Ilha de Vengoth" },
   { id: "yalahar", n: "In Service of Yalahar", d: "Bairros fechados de Yalahar" },
   { id: "apecity", n: "The Ape City", d: "Andares fundos de Banuta" },
-  { id: "grimvale", n: "Grimvale: The Curse Spreads", d: "Áreas fundas de Grimvale" }
+  { id: "grimvale", n: "Grimvale: The Curse Spreads", d: "Áreas fundas de Grimvale" },
+  { id: "liquid", n: "Liquid Black", d: "Cavernas dos Deeplings" }
 ];
 window.GUIA.vocs.knight = {
   nome: "Knight",
+  skill: { lab: "Skill de melee", curto: "Skill", min: 10, max: 130, def: 74, tol: 12 },
+  escudo: true,
   hunts: [
     { id: "rot", n: "Rotworm Caves", c: "Thais, Darashia, Edron", lv: [8, 25], sk: 35, p: false, cr: ["Rotworm", "Carrion_Worm"], foco: "Equilíbrio", dano: "Físico",
       r: "O primeiro respawn de todo knight: monstros lentos, muitos por andar e loot de carne e ham que serve de comida.", d: "Comece pela caverna norte de Thais e desça um andar quando a anterior estiver limpa." },
